@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v155';
+<script>window.UW_BUILD='v156';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
@@ -10424,6 +10424,8 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
  const pvGrid=m=>(x,W,H,C)=>{if(m!=='radial'&&m!=='irregular')return grid(x,W,H,C,(i,j)=>({dx:m==='staggered'&&j?W*.11:0}));x.fillStyle=C.ink;const dot=(a,b)=>{x.beginPath();x.arc(a,b,H*.035,0,TAU);x.fill()};
   if(m==='radial'){dot(W/2,H/2);for(let r=1;r<4;r++)for(let q=0;q<r*6;q++)dot(W/2+Math.cos(q/(r*6)*TAU)*r*H*.13,H/2+Math.sin(q/(r*6)*TAU)*r*H*.13)}else for(let j=0;j<5;j++)for(let i=0;i<8;i++)dot(W*(.12+.108*i)+(glH(i,j,9)-.5)*W*.1,H*(.14+.18*j)+(glH(i,j,77)-.5)*H*.17)};
  const pvSpc=(a,b)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';x.font=`${Math.round(H*.2)}px serif`;const L='AaBbCcDdEe';for(let j=-3;j<4;j++)for(let i=-7;i<8;i++)x.fillText(L[(i*3+j*5+70)%10],W/2+i*H*.19*a,H/2+j*H*.22*b)};
+ /* small letters gather on the left; one big letter goes among them, or into the open space */
+ const pvAt=at=>(x,W,H,C)=>{const u=H/8,n=3,cx=at==='heavy'?W*.3:W*.72,cy=H*(at==='heavy'?.52:.42),L='AaBbCcDdEe';x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';x.font=`${Math.round(u*.8)}px serif`;for(let j=0;j<8;j++)for(let i=0;i<Math.floor(W/u);i++){const X=(i+.5)*u,Y=(j+.5)*u;if(Math.abs(X-cx)<u*n*.55&&Math.abs(Y-cy)<u*n*.55)continue;const d=1.25-Math.hypot((X-W*.3)/(W*.42),(Y-H*.52)/(H*.62));if((i*37+j*61)%19/19>d)continue;x.fillText(L[(i*3+j*7)%10],X,Y)}x.font=`${Math.round(u*n)}px serif`;x.fillText('A',cx,cy)};
  const pvBig=(b,N)=>(x,W,H,C)=>{x.fillStyle=C.ink;x.textAlign='center';x.textBaseline='middle';const u=H/8,L='AaBbCcDdEe',n=b?Math.max(2,Math.min(6,N)):0;for(let j=0;j<8;j++)for(let i=0;i<Math.floor(W/u);i++){if(n&&i>=2&&i<2+n&&j>=1&&j<1+n)continue;x.font=`${Math.round(u*.8)}px serif`;x.fillText(L[(i*3+j*7)%10],(i+.5)*u,(j+.5)*u)}if(n){x.font=`${Math.round(u*n*.9)}px serif`;x.fillText('A',(2+n/2)*u,(1+n/2)*u)}};
  const pvPut=()=>(x,W,H,C)=>{const P=GLS.put();x.fillStyle=C.ink;for(let j=0;j<9;j++)for(let i=0;i<16;i++){const X=(i+.5)/16,Y=(j+.5)/9;let s=.5;for(const p of P){const t=Math.max(0,1-Math.hypot((X-p[1])*1.3,(Y-p[2])*.8)/Math.max(.05,p[3]));s+=(p[0]==='clear'?-1:p[0]==='gather'?.8:1.4)*t}if(s<=.1)continue;x.beginPath();x.arc(X*W,Y*H,Math.min(W/16,H/9)*.36*Math.min(1.9,s),0,TAU);x.fill()}};
  const R={},times=q=>(+q).toFixed(2)+'×';
@@ -10437,7 +10439,7 @@ function glCaseFn(){if(!glOn())return null;const m=S.gCase||'as';if(m==='as')ret
   {id:'gspc',n:'Spacing',q:'How much air between letters and lines?',hide:()=>!glOn(),tags:()=>S.gTrk==null&&S.gLead==null?['Normal']:['Letters '+times(GLS.track()),'Lines '+times(GLS.lead())],pv:()=>pvSpc(GLS.track(),GLS.lead()),
    build(b){R.tk=tuner(grp(b,null),'gTrk','Between letters',.7,3,.05,times,()=>GLS.track(),q=>set('gTrk',q===1?null:q),commit);const G=grp(b,null);R.ld=tuner(G,'gLead','Between lines',.7,3,.05,times,()=>GLS.lead(),q=>set('gLead',q===1?null:q),commit);G.querySelector('.why').textContent='The letters keep their size. Only the space around them changes.'},up(){R.tk.refresh();R.ld.refresh()}},
   {id:'gbig',n:'Large letters',q:'Do some characters stand out in size?',hide:()=>!glOn(),tags:()=>S.gGrid==='radial'?['Not on a radial grid']:[+S.gBig?pct(+S.gBig):GLS.put().some(p=>p[0]==='large')?'Where you placed them':'None',...(GLS.bigOn()?['Up to '+num('gBigN')+' lines tall']:[])],pv:()=>pvBig(GLS.bigOn(),num('gBigN')),
-   build(b){R.bgW=grp(b,null);R.bg=tuner(R.bgW,'gBig','Amount',0,1,.01,q=>q?pct(q):'None',()=>+S.gBig||0,q=>set('gBig',q),commit);const G=grp(b,null);R.bn=tuner(G,'gBigN','Largest',2,24,1,q=>Math.round(q)+' lines tall',()=>num('gBigN'),q=>set('gBigN',Math.round(q)),commit);R.bnG=G;const H=grp(b,null);R.ba=ch(H,'gBigAt',{any:'Anywhere',heavy:'Where it is densest'},()=>null);R.baG=H},
+   build(b){R.bgW=grp(b,null);R.bg=tuner(R.bgW,'gBig','Amount',0,1,.01,q=>q?pct(q):'None',()=>+S.gBig||0,q=>set('gBig',q),commit);const G=grp(b,null);R.bn=tuner(G,'gBigN','Largest',2,24,1,q=>Math.round(q)+' lines tall',()=>num('gBigN'),q=>set('gBigN',Math.round(q)),commit);R.bnG=G;const H=grp(b,null);R.ba=ch(H,'gBigAt',{any:'Anywhere',heavy:'Where it is densest'},k=>pvAt(k));R.baG=H},
    up(){const rd=S.gGrid==='radial';R.bg.L.hidden=rd;const t=R.bg.inp.nextElementSibling;if(t&&t.classList.contains('tuner'))t.style.display=rd?'none':'';R.bnG.hidden=!GLS.bigOn();R.bnG.style.display=GLS.bigOn()?'':'none';const w=!rd&&+S.gBig>0;R.baG.hidden=!w;R.baG.style.display=w?'':'none';if(!rd)R.bg.refresh();R.bn.refresh();R.ba.refresh();
     R.bgW.querySelector('.why').textContent=rd?'Large letters need a grid with rows. Pick another Grid style and they come back.':'One character takes the space of several, so nothing overlaps. To choose the spot yourself, use Places in Composition.'}},
   {id:'gvar',n:'Size variety',q:'Do the characters vary in size?',hide:()=>!glOn(),tags:()=>[+S.gVar?pct(+S.gVar):'Even'],pv:()=>pvVar(+S.gVar||0),
@@ -10570,6 +10572,40 @@ function glChFont(fk){const m=glFKMap(fk);if(!m)return null;const st={};for(cons
  if(PRESETS.score5){window.UW_RETIRED=Object.assign(window.UW_RETIRED||{},{score5:PRESETS.score5});delete PRESETS.score5}
 })();
 
+/* Score, wider (Rin 12-26 "Work on score please", after the Glyphs round): starting points from nearly silent to very full.
+   Each one is only settings the visible controls reach. Order: quiet first, full last. How far Surprise may take each one is in family_sc.js. */
+(()=>{const B={kind:'score',bloom:0,svApCfg:'independent',svApN:'standard',svApA:'flat',svPl:'free',svPhr:'phrased'},on=(sc,p)=>({svScf:sc,svSP:{[sc]:p}});
+ const N={
+ score12:{n:'Fermata',palette:'ink',svNot:['fermatas'],svAbs:[],svArr:'scattered',svScf:'none',svDen:.1,svEmpty:.8,svSzN:1,svMot:1,svFocus:1},
+ score13:{n:'Whole note',palette:'klein',svNot:['notes'],svAbs:['circles'],svArr:'scattered',svScf:'none',svDen:.05,svEmpty:.9,svSzN:1,svSzA:1,svVar:'dramatic',svMot:1,svFocus:1},
+ score14:{n:'Lullaby',palette:'pastel',svNot:['notes'],svAbs:['circles','semicircles'],svApA:'soft',svArr:'scattered',...on('bend',{n:5,sp:.6,curv:.8}),svDen:.35,svEmpty:.4,svLnA:.4,svSzA:.8,svSzN:.6,svMot:2,svFocus:1},
+ score15:{n:'Moonrise',palette:'tide',svNot:['notes'],svAbs:['circles'],svArr:'scattered',...on('wave',{n:20,sp:1.1,amp:1,freq:1.6}),svPl:'on',svDen:.3,svEmpty:.4,svLnA:.8,svSzN:.7,svSzA:.4,svBal:.45,svMot:2,svFocus:1},
+ score16:{n:'Midnight squares',palette:'ultra',svSys:'jeong',svNot:['notes'],svAbs:['circles'],svArr:'columns',...on('grid',{rows:5,cols:5}),svPl:'between',svDen:.75,svEmpty:.3,svSzN:1,svSzA:.6,svBal:.85,svLnA:.4},
+ score17:{n:'Madrigal',palette:'gilt',svSys:'mensural',svNot:['notes','clefs'],svAbs:[],svArr:'rows',...on('wave',{n:12,sp:1.1,amp:.7,freq:1.5}),svPl:'on',svOrN:'follow',svDen:1,svEmpty:.1,svLnA:.6,svSzN:.7,svMot:3,svDev:.6},
+ score18:{n:'Canon',palette:'neon',svSys:'pianoroll',svNot:['notes'],svAbs:[],svArr:'cascade',...on('grid',{rows:16,cols:12,sp:1}),svPl:'between',svPhr:'even',svDen:1,svEmpty:0,svSzN:.9,svLnA:.25,svMot:3,svDev:.5,svFill:'next'},
+ score19:{n:'Punch card',palette:'news',svNot:[],svAbs:['bars'],svAsp:-1.3,svArr:'grid',svScf:'none',svDen:.6,svEmpty:.15,svSzA:.6,svVar:'even'},
+ score20:{n:'Player piano',palette:'news',svSys:'pianoroll',svNot:['notes'],svAbs:[],svArr:'rows',...on('staff',{count:8,lines:1}),svPl:'on',svDen:1,svEmpty:.05,svLnA:.4,svSzN:.5,svMot:3,svDev:.6},
+ score21:{n:'Rainfall',palette:'tide',svNot:[],svAbs:['bars'],svAsp:-2.4,svPropVar:.8,svArr:'columns',svScf:'none',svDen:.9,svEmpty:.15,svSzA:.35,svVar:'some',svFill:'fade'},
+ score22:{n:'Sketchbook',palette:'paper',svNot:['notes','clefs','curves','gest'],svAbs:['circles','waves'],svApN:'hand',svApA:'hand',svArr:'rows',...on('staff',{count:3,lines:5,lsp:1.8}),svPl:'on',svLn:'sketch',svLnA:.7,svDen:.7,svEmpty:.2,svSzN:.9,svBal:.8,svMot:3,svDev:.8},
+ score23:{n:'Loud and soft',palette:'tomato',svNot:['dynamics'],svAbs:[],svArr:'scattered',svScf:'none',svDen:.6,svEmpty:.2,svSzN:1,svVar:'dramatic',svFocus:3,svMot:2},
+ score24:{n:'Time after time',palette:'klein',svNot:['repeats','timesig'],svAbs:[],svArr:'diagonal',svScf:'none',svDen:.8,svEmpty:.1,svSzN:1,svVar:'dramatic',svMot:2,svDev:.3,svFocus:1},
+ score25:{n:'Crescendo',palette:'ink',svNot:['notes'],svAbs:[],svArr:'rows',svScf:'none',svDen:1,svEmpty:0,svSzN:.35,svVar:'some',svPhr:'accel'},
+ score26:{n:'Whirlpool',palette:'paper',svNot:['notes','accidentals'],svAbs:[],svArr:'scattered',...on('spiral',{turns:5,sp:1}),svPl:'on',svOrN:'follow',svPhr:'even',svDen:.9,svEmpty:0,svLnA:.5,svSzN:.45},
+ score27:{n:'Nautilus',palette:'jungle',svNot:[],svAbs:['circles','semicircles'],svArr:'scattered',...on('spiral',{turns:4,sp:1.3}),svPl:'on',svOrA:'follow',svPhr:'even',svDen:1,svEmpty:0,svLnA:.2,svSzA:.6,svVar:'some',svFill:'piece'},
+ score28:{n:'Carousel',palette:'jungle',svNot:[],svAbs:['semicircles','triangles','arches'],svArr:'scattered',...on('rings',{n:6,sp:1.1}),svPl:'on',svOrA:'follow',svPhr:'even',svDen:1,svEmpty:0,svLnA:.3,svSzA:.75,svVar:'even'},
+ score29:{n:'Fanfare',palette:'bauhaus',svNot:['notes'],svAbs:['bars','circles','triangles','semicircles'],svAsp:1.5,svArr:'scattered',...on('fan',{n:21,spread:170}),svPl:'on',svOrN:'follow',svOrA:'follow',svPhr:'decel',svDen:1,svEmpty:.05,svLnA:.5,svSzA:.55,svBal:.3,svVar:'dramatic'},
+ score30:{n:'Roof tiles',palette:'tide',svNot:[],svAbs:['semicircles'],svArr:'rows',...on('staff',{count:8,lines:1}),svPl:'on',svPhr:'even',svDen:1,svEmpty:0,svSzA:.9,svVar:'some',svFill:'lighter',svLn:'invisible'},
+ score31:{n:'Clef wall',palette:'paper',svNot:['clefs'],svAbs:[],svArr:'grid',svScf:'none',svPhr:'even',svDen:1,svEmpty:0,svSzN:1,svVar:'dramatic'},
+ score32:{n:'Paper moon',palette:'jungle',svNot:[],svAbs:['semicircles','triangles','squares','stripes'],svForm:'circle',svFormC:'marks',svArr:'scattered',svScf:'none',svOrA:'random',svPhr:'even',svDen:1,svEmpty:0,svSzA:.8,svVar:'some'},
+ score33:{n:'Sirens',palette:'neon',svNot:[],svAbs:['waves','zigzags'],svApA:'outline',svAsp:2,svArr:'rows',...on('wave',{n:9,sp:1,amp:.8,freq:3}),svDen:1,svEmpty:0,svSzA:.7,svLnA:.4},
+ score34:{n:'Equaliser',palette:'neon',svNot:[],svAbs:['bars','stripes'],svAsp:-2.6,svArr:'rows',svScf:'none',svPhr:'accel',svDen:1,svEmpty:0,svSzA:1,svVar:'dramatic',svFill:'fade'},
+ score35:{n:'Patchwork',palette:'bauhaus',svNot:[],svAbs:['semicircles','triangles','squares','arches','stripes'],svArr:'grid',svScf:'none',svOrA:'random',svPhr:'even',svDen:1,svEmpty:0,svSzA:1,svVar:'even'},
+ score36:{n:'Carnival',palette:'process',svNot:['notes','clefs','dynamics','artic','alt'],svAbs:['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds','crosses','waves','zigzags'],svArr:'scattered',svScf:'none',svOrN:'random',svOrA:'random',svPhr:'even',svDen:1,svEmpty:0,svSzN:.6,svSzA:.6,svVar:'dramatic',svBal:.4},
+ score37:{n:'Thunder',palette:'ink',svSys:'graphic',svNot:['notes'],svAbs:['bars','waves','zigzags'],svApN:'hand',svApA:'hatched',svArr:'diagonal',...on('contour',{n:18,sp:1,cx:1}),svDen:1,svEmpty:0,svLn:'sketch',svLnA:.7,svSzN:.7,svSzA:.7,svVar:'dramatic'}};
+ const old={...PRESETS};for(const k in PRESETS)delete PRESETS[k];let last='';for(const k in old)if(old[k].kind==='score')last=k;
+ for(const k in old){PRESETS[k]=old[k];if(k===last)for(const q in N)PRESETS[q]={...B,...N[q]}}
+})();
+
 /* Glyphs and Score: how far each starting point may wander and still be itself (Rin 12-25: "Surprise another" stays close to the starting point but varies its structure).
    r() gives 0 to 1. Only settings the visible controls reach; no palette, seed or effects. Read by the randomizer in ws_core.js. */
 window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
@@ -10633,6 +10669,60 @@ window.UW_FAM=Object.assign(window.UW_FAM||{},(()=>{
   score9:r=>({svSP:{staff:{count:n(r,2,4),lsp:f(r,1.3,2.4)}},svMot:n(r,1,3),svDev:f(r,.4,.95),svSzN:f(r,.55,.8),svVar:one(r,['some','some','dramatic'])}),
   score10:r=>({svSP:{staff:{count:n(r,2,4),lines:1}},svArr:one(r,['rows','rows','cascade','scattered']),svMot:n(r,2,4),svDev:f(r,.6,1),svFocus:n(r,1,3),svEmpty:f(r,.25,.55),svBal:f(r,.6,.95)}),
   score11:r=>({svAbs:some(r,['circles','arches','semicircles','diamonds'],2),svMot:n(r,2,4),svDev:f(r,.2,.6),svEmpty:f(r,.05,.35),svBal:f(r,.35,.7),svSzA:f(r,.45,.75)})}
+})());
+
+/* Score: how far each starting point may wander and still be itself. One of a few ways of building it, then smaller changes. Same rules as family_gs.js: only settings the visible controls reach; no palette, seed or effects. */
+Object.assign(window.UW_FAM=window.UW_FAM||{},(()=>{
+ const f=(r,a,b)=>+(a+(b-a)*r()).toFixed(2),n=(r,a,b)=>a+Math.floor(r()*(b-a+1)),one=(r,L)=>L[Math.floor(r()*L.length)],some=(r,L,k)=>{const P=L.slice(),o=[];while(o.length<k&&P.length)o.push(P.splice(Math.floor(r()*P.length),1)[0]);return L.filter(q=>o.includes(q))};
+ const sp=(sc,p)=>({svScf:sc,svSP:{[sc]:p}}),way=(r,...L)=>one(r,L)();
+ return{
+  score0:r=>({svAsp:f(r,1.8,2.6),svSzA:f(r,.3,.75),svEmpty:f(r,.05,.35),svBal:f(r,.1,.35),...way(r,
+    ()=>({svArr:'rows',...sp('staff',{count:n(r,3,7),lines:one(r,[1,3,5,5]),lsp:.8})}),
+    ()=>({svArr:'cascade',svScf:'none',svSzA:f(r,.6,.9)}),
+    ()=>({svArr:'scattered',...sp('bend',{n:n(r,5,12),sp:1,curv:one(r,[-.6,.6])}),svPl:'on',svOrA:'follow'}),
+    ()=>({svArr:'rows',svScf:'none',svSzA:1,svDen:f(r,.35,.6)}))}),
+  score2:r=>({svAbs:some(r,['circles','semicircles','bars','arches','squares','stripes','triangles'],n(r,3,6)),svFocus:n(r,0,2),svMot:n(r,2,4),svDev:.6,...way(r,
+    ()=>({svArr:'grid',svDen:f(r,.5,.9)}),
+    ()=>({svArr:'scattered',svScf:'none',svSzA:1,svDen:f(r,.2,.5)}),
+    ()=>({svArr:'cascade',svSzA:f(r,.8,1)}),
+    ()=>({svArr:'diagonal',...sp('slant',{n:n(r,4,8),sp:1.4,ang:-32})}),
+    ()=>({svArr:'columns',svScf:'none',svDen:.9,svEmpty:f(r,.1,.4)}))}),
+  score3:r=>({svAsp:f(r,-2.6,-1.2),svPhr:one(r,['offbeat','even','accel','decel']),svSzA:f(r,.25,.6),...way(r,
+    ()=>({svArr:'rows',...sp('dotgrid',{rows:n(r,5,11),cols:n(r,12,24),sp:.9})}),
+    ()=>({svArr:'grid',...sp('dotgrid',{rows:n(r,5,11),cols:n(r,12,20),sp:.9})}),
+    ()=>({svArr:'columns',svScf:'none',svDen:1}),
+    ()=>({svArr:'scattered',...sp('rings',{n:n(r,4,8),sp:1}),svPl:'on',svOrA:'follow',svPhr:'even',svDen:1}))}),
+  score4:r=>({svDen:f(r,.14,.3),svEmpty:f(r,.4,.7),svMot:n(r,1,2),svSzN:f(r,.45,.95),...way(r,
+    ()=>({...sp('staff',{count:n(r,1,3),lines:5,lsp:f(r,.7,1.4)})}),
+    ()=>({svScf:'none',svFocus:1}),
+    ()=>({...sp('staff',{count:1,lines:1}),svArr:'rows'}),
+    ()=>({...sp('bend',{n:n(r,1,4),sp:.6,curv:one(r,[-.7,.7])})}))}),
+  score12:r=>({svMot:1,svFocus:n(r,1,2),svEmpty:f(r,.6,.9),svDen:f(r,.05,.4),svNot:one(r,[['fermatas'],['fermatas'],['rests'],['rests','fermatas']]),...way(r,()=>({}),()=>({...sp('staff',{count:1,lines:5,lsp:f(r,1.2,2.5)}),svLnA:.35}),()=>({...sp('staff',{count:1,lines:1}),svLnA:.4}))}),
+  score13:r=>({svDen:f(r,.03,.3),svEmpty:f(r,.6,.95),svFocus:n(r,1,2),svBal:f(r,.2,.8),svAbs:one(r,[['circles'],['circles'],['semicircles'],['arches'],['diamonds']]),svNot:one(r,[['notes'],['notes'],['accidentals'],['clefs']])}),
+  score14:r=>({svDen:f(r,.2,.55),svEmpty:f(r,.2,.55),svSzA:f(r,.6,1),svFill:one(r,['solid','next','lighter']),svAbs:some(r,['circles','semicircles','arches'],n(r,1,2)),...way(r,()=>sp('bend',{n:n(r,3,8),sp:f(r,.5,.9),curv:one(r,[-.9,-.5,.5,.9])}),()=>({svScf:'none',svArr:'rows',svDen:f(r,.7,1)}),()=>sp('wave',{n:n(r,3,8),sp:.7,amp:f(r,.4,1),freq:1}),()=>({svScf:'none',svNot:[],svDen:f(r,.4,.8)}))}),
+  score15:r=>({svDen:f(r,.15,.5),svEmpty:f(r,.3,.65),svBal:f(r,.3,.6),...way(r,()=>sp('wave',{n:n(r,12,24),sp:f(r,.8,1.2),amp:f(r,.5,1),freq:f(r,1,3)}),()=>sp('contour',{n:n(r,12,24),sp:1,cx:f(r,.3,1)}),()=>sp('bend',{n:n(r,12,24),sp:1.1,curv:one(r,[-.7,.7])}))}),
+  score16:r=>({svDen:f(r,.4,.95),svEmpty:f(r,.15,.65),svBal:f(r,.7,1),svFocus:n(r,0,1),svAbs:one(r,[['circles'],['circles'],['diamonds'],['bars'],['semicircles']]),svSP:{grid:{rows:n(r,3,9),cols:n(r,2,10)}},svPhr:one(r,['phrased','even','clustered'])}),
+  score17:r=>({svMot:n(r,2,4),svDev:f(r,.4,.9),svSzN:f(r,.55,.95),svEmpty:f(r,.05,.35),...way(r,()=>({...sp('wave',{n:n(r,6,16),sp:1.1,amp:f(r,.4,1),freq:f(r,1,2.5)}),svArr:'rows'}),()=>({...sp('staff',{count:n(r,2,5),lines:5,lsp:f(r,.9,1.7)}),svArr:'rows'}),()=>({...sp('spiral',{turns:n(r,3,5),sp:1.1}),svArr:'scattered',svPhr:'even',svMot:0,svVar:'some'}),()=>({...sp('bend',{n:n(r,6,14),sp:1.1,curv:one(r,[-.6,.6])}),svArr:'rows'}))}),
+  score18:r=>({svMot:n(r,1,4),svDev:f(r,.2,.8),svSzN:f(r,.6,1),svFill:one(r,['next','fade','lighter','piece']),svSP:{grid:{rows:n(r,10,20),cols:n(r,8,20),sp:1}},svArr:one(r,['cascade','cascade','diagonal','voices','rows']),svPaths:'hidden'}),
+  score19:r=>({svAsp:f(r,-2,1.5),svSzA:f(r,.45,1),svDen:f(r,.4,1),svEmpty:f(r,.05,.35),svPhr:one(r,['phrased','even','clustered','accel','decel']),svAbs:one(r,[['bars'],['bars'],['squares'],['circles'],['bars','circles']]),svArr:one(r,['grid','grid','columns'])}),
+  score20:r=>({svMot:n(r,1,4),svDev:f(r,.3,.9),svSzN:f(r,.35,.9),svSP:{staff:{count:n(r,3,8),lines:one(r,[1,1,2,3])}},svPhr:one(r,['phrased','even','accel','decel']),svEmpty:f(r,0,.4)}),
+  score21:r=>({svAsp:f(r,-2.6,-1.6),svPropVar:f(r,.2,1),svSzA:f(r,.25,.7),svEmpty:f(r,.05,.45),svPhr:one(r,['phrased','even','accel','decel','clustered']),svFill:one(r,['fade','fade','lighter','solid']),svArr:one(r,['columns','columns','scattered','rows']),svAbs:one(r,[['bars'],['bars'],['bars','circles'],['bars','stripes']])}),
+  score22:r=>({svMot:n(r,2,4),svDev:f(r,.5,1),svSzN:f(r,.6,1),svFocus:n(r,0,2),svNot:some(r,['notes','rests','clefs','dynamics','accidentals','curves','gest'],n(r,3,5)),...way(r,()=>sp('staff',{count:n(r,2,4),lines:5,lsp:f(r,1,2)}),()=>({svArr:'lifeline',svTeth:'perch',svScf:'none',svFocus:n(r,1,2)}),()=>({svArr:'cascade',svScf:'none'}),()=>({svArr:'scattered',...sp('wave',{n:n(r,4,9),sp:1,amp:.7,freq:1.5})}))}),
+  score23:r=>({svDen:f(r,.2,1),svEmpty:f(r,.05,.5),svFocus:n(r,1,4),svArr:one(r,['scattered','scattered','diagonal','cascade','rows']),svPhr:one(r,['phrased','accel','decel']),svMot:n(r,1,3)}),
+  score24:r=>({svFocus:n(r,0,3),svMot:n(r,1,3),svDen:f(r,.4,1),svNot:one(r,[['repeats','timesig'],['timesig'],['repeats'],['repeats','timesig','barlines']]),svArr:one(r,['diagonal','grid','scattered','rows']),svEmpty:f(r,.05,.45)}),
+  score25:r=>({svSzN:f(r,.25,.65),svPhr:one(r,['accel','accel','decel','clustered']),svNot:one(r,[['notes'],['notes'],['alt'],['notes','accidentals'],['notes','rests']]),...way(r,()=>({svArr:'rows'}),()=>({svArr:'scattered'}),()=>({svArr:'radial'}),()=>({svArr:'diagonal'}),()=>({svArr:'rows',...sp('staff',{count:n(r,2,5),lines:5,lsp:.8}),svLnA:.35}))}),
+  score26:r=>({svSzN:f(r,.3,.7),svNot:some(r,['notes','rests','accidentals','alt','fermatas'],n(r,1,3)),svDen:f(r,.4,1),svEmpty:f(r,0,.35),...way(r,()=>sp('spiral',{turns:n(r,3,6),sp:f(r,.9,1.4),dir:one(r,['cw','ccw'])}),()=>sp('spiral',{turns:n(r,2,4),sp:1.5}),()=>sp('rings',{n:n(r,3,7),sp:1,ctr:one(r,['middle','middle','corner','left'])}))}),
+  score27:r=>({svAbs:some(r,['circles','semicircles','arches','triangles','diamonds'],n(r,1,3)),svSzA:f(r,.35,.95),svFill:one(r,['piece','piece','next','solid']),svDen:f(r,.6,1),svEmpty:f(r,0,.25),svVar:one(r,['some','even','dramatic']),svSP:{spiral:{turns:n(r,2,6),sp:f(r,1,1.6),dir:one(r,['cw','ccw'])}}}),
+  score28:r=>({svAbs:some(r,['circles','semicircles','triangles','arches','diamonds','stripes','bars'],n(r,2,4)),svSzA:f(r,.45,1),svVar:one(r,['even','some','dramatic']),svDen:f(r,.7,1),svEmpty:f(r,0,.3),svSP:{rings:{n:n(r,3,9),sp:f(r,.9,1.2),ctr:one(r,['middle','middle','corner','left','bottom'])}}}),
+  score29:r=>({svAbs:some(r,['bars','circles','triangles','semicircles','stripes','diamonds'],n(r,2,4)),svAsp:f(r,.6,2.2),svSzA:f(r,.4,.8),svPhr:one(r,['decel','accel','even']),svBal:f(r,.1,.6),svSP:{fan:{n:n(r,11,32),spread:n(r,100,240),org:one(r,['bottom','bottom','left','corner'])}}}),
+  score30:r=>({svAbs:one(r,[['semicircles'],['semicircles'],['triangles'],['arches'],['semicircles','triangles']]),svFill:one(r,['lighter','fade','solid','next']),svVar:one(r,['even','some','dramatic']),svSzA:f(r,.6,1),svEmpty:f(r,0,.3),svPhr:one(r,['even','even','phrased']),svSP:{staff:{count:n(r,4,8),lines:1}}}),
+  score31:r=>({svNot:one(r,[['clefs'],['clefs'],['accidentals'],['dynamics'],['fermatas'],['clefs','accidentals']]),svVar:one(r,['dramatic','even','some']),svFocus:n(r,0,1),svMot:one(r,[0,0,2,3]),svPhr:one(r,['even','even','phrased','accel']),svEmpty:f(r,0,.35),svArr:one(r,['grid','grid','columns','diagonal'])}),
+  score32:r=>({svForm:one(r,['circle','circle','diamond','organic','arch']),svAbs:some(r,['circles','semicircles','triangles','squares','arches','stripes','diamonds'],n(r,2,4)),svSzA:f(r,.45,1),svOrA:one(r,['random','random','upright']),svVar:one(r,['even','some','dramatic'])}),
+  score33:r=>({svAbs:one(r,[['waves','zigzags'],['waves'],['zigzags']]),svSzA:f(r,.45,1),svDen:f(r,.5,1),svEmpty:f(r,0,.4),svPhr:one(r,['phrased','even','accel']),svArr:one(r,['rows','diagonal','cascade','scattered']),svSP:{wave:{n:n(r,5,14),sp:1,amp:f(r,.4,1),freq:f(r,1.5,6)}}}),
+  score34:r=>({svPhr:one(r,['accel','decel','even','phrased']),svSzA:f(r,.6,1),svPropVar:f(r,0,.7),svFill:one(r,['fade','fade','lighter','next']),svAbs:one(r,[['bars','stripes'],['bars'],['stripes'],['bars','squares']]),svArr:one(r,['rows','rows','grid','columns','cascade'])}),
+  score35:r=>({svAbs:some(r,['circles','semicircles','triangles','squares','arches','stripes','diamonds'],n(r,2,5)),svOrA:one(r,['random','random','upright']),svFill:one(r,['solid','solid','lighter','next']),svVar:one(r,['even','even','some','dramatic']),svMot:one(r,[0,0,2,4]),svFocus:n(r,0,1),svPhr:one(r,['even','even','phrased']),svEmpty:f(r,0,.25)}),
+  score36:r=>({svAbs:some(r,['circles','semicircles','bars','triangles','squares','arches','stripes','diamonds','crosses','waves','zigzags'],n(r,4,10)),svNot:some(r,['notes','clefs','dynamics','artic','alt','accidentals','orn'],n(r,2,5)),svBal:f(r,.2,.7),svSzN:f(r,.45,.9),svSzA:f(r,.45,.9),svArr:one(r,['scattered','scattered','diagonal','radial']),svPhr:one(r,['even','clustered','accel']),svFocus:n(r,0,2)}),
+  score37:r=>({svDen:f(r,.6,1),svEmpty:f(r,0,.35),svSzN:f(r,.5,1),svSzA:f(r,.45,.9),svAbs:some(r,['bars','waves','zigzags','triangles','stripes'],n(r,1,3)),svArr:one(r,['diagonal','diagonal','scattered','rows','cascade']),svSP:{contour:{n:n(r,8,24),sp:1,cx:f(r,.6,1)}}})}
 })());
 
 /* ===== Randomize this tab (v123): one scope for every medium =====
@@ -12562,6 +12652,8 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
    pn.querySelectorAll('.chip[data-key][aria-pressed=true]').forEach(b=>{if(vis(b,pn))setP(rd,b.dataset.key,b.dataset.k)});
    pn.querySelectorAll('[data-xykey]')/* a placement pad sets two values at once */.forEach(b=>{if(vis(b,pn)&&b.dataset.xy){const v=JSON.parse(b.dataset.xy);b.dataset.xykey.split(',').forEach((k,i)=>{if(v[i]!=null)rd[k]=v[i]})}});
    pn.querySelectorAll('[data-fmkey]').forEach(b=>{if(vis(b,pn)&&b.dataset.val!=null)setP(rd,b.dataset.fmkey,/^[\[{]/.test(b.dataset.val)?JSON.parse(b.dataset.val):b.dataset.val)})}
+  /* Fill lives in the Colour tab, whose other controls (palette, one colour) belong to the look and are left out above */
+  const cp=document.querySelector('.panel[data-panel="colour"]');if(cp&&S.kind==='score'){const h=cp.hidden;cp.hidden=false;cp.querySelectorAll('.chips[data-key^="svFill"]').forEach(c=>{const b=c.querySelector('.chip[aria-pressed=true]');if(b&&vis(c,cp))rd[c.dataset.key]=b.dataset.k});cp.hidden=h}
   if(window.UWOBJ)for(const E of UWOBJ.reg)if(E.read&&E.cfg.kind===(S.kind||'glyphs')&&S[E.cfg.key||E.cfg.id]!=null&&E.L().length){const row=document.querySelector(`[data-row="${E.cfg.row}"]`);if(row)rd[E.cfg.key||E.cfg.id]=E.read()}/* objects placed on the art */
   PN.forEach((p,i)=>p.hidden=hid[i]);secs.forEach((e,i)=>e.hidden=sHid[i]);window.UWWS&&UWWS.tidy();
   const Bst=JSON.parse(JSON.stringify(A));for(const k of KEEP){if(k==='seed'||k in LK||k==='secret')continue;if(k in DV)Bst[k]=JSON.parse(JSON.stringify(DV[k]));else delete Bst[k]}

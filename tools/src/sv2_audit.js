@@ -25,6 +25,8 @@ window.__presetAudit=async function(only){const wait=ms=>new Promise(r=>setTimeo
    pn.querySelectorAll('.chip[data-key][aria-pressed=true]').forEach(b=>{if(vis(b,pn))setP(rd,b.dataset.key,b.dataset.k)});
    pn.querySelectorAll('[data-xykey]')/* a placement pad sets two values at once */.forEach(b=>{if(vis(b,pn)&&b.dataset.xy){const v=JSON.parse(b.dataset.xy);b.dataset.xykey.split(',').forEach((k,i)=>{if(v[i]!=null)rd[k]=v[i]})}});
    pn.querySelectorAll('[data-fmkey]').forEach(b=>{if(vis(b,pn)&&b.dataset.val!=null)setP(rd,b.dataset.fmkey,/^[\[{]/.test(b.dataset.val)?JSON.parse(b.dataset.val):b.dataset.val)})}
+  /* Fill lives in the Colour tab, whose other controls (palette, one colour) belong to the look and are left out above */
+  const cp=document.querySelector('.panel[data-panel="colour"]');if(cp&&S.kind==='score'){const h=cp.hidden;cp.hidden=false;cp.querySelectorAll('.chips[data-key^="svFill"]').forEach(c=>{const b=c.querySelector('.chip[aria-pressed=true]');if(b&&vis(c,cp))rd[c.dataset.key]=b.dataset.k});cp.hidden=h}
   if(window.UWOBJ)for(const E of UWOBJ.reg)if(E.read&&E.cfg.kind===(S.kind||'glyphs')&&S[E.cfg.key||E.cfg.id]!=null&&E.L().length){const row=document.querySelector(`[data-row="${E.cfg.row}"]`);if(row)rd[E.cfg.key||E.cfg.id]=E.read()}/* objects placed on the art */
   PN.forEach((p,i)=>p.hidden=hid[i]);secs.forEach((e,i)=>e.hidden=sHid[i]);window.UWWS&&UWWS.tidy();
   const Bst=JSON.parse(JSON.stringify(A));for(const k of KEEP){if(k==='seed'||k in LK||k==='secret')continue;if(k in DV)Bst[k]=JSON.parse(JSON.stringify(DV[k]));else delete Bst[k]}

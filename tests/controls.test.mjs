@@ -354,3 +354,31 @@ test('The Menu button is the Un³ logo and is still called Menu; the medium foll
     const r = await p.evaluate(s => { const b = document.querySelector(s), v = b.querySelector('svg.uwLogo'), q = v.getBoundingClientRect(), c = b.getBoundingClientRect(); return { name: b.getAttribute('aria-label'), n: v.querySelectorAll('path').length, h: q.height, in: q.left >= c.left && q.right <= c.right, tall: c.height, wide: document.documentElement.scrollWidth <= innerWidth, eq: [...document.querySelectorAll('.wsMed span')].map(e => e.textContent).slice(0, 2).join(' '), said: document.querySelector('.wsMed').getAttribute('aria-label') }; }, s);
     assert.equal(r.name, 'Menu'); assert.equal(r.n, 3); assert.match(r.eq, /^= \w+/); assert.doesNotMatch(r.said, /=/); assert.ok(r.h >= 24); assert.ok(r.in && r.wide); assert.ok(r.tall >= 44); await p.context().close(); }
 });
+
+test('Score: every starting point has a way to vary, stays itself, and never comes out empty', async () => {
+  const p = page;
+  const r = await p.evaluate(() => {
+    const T = __T, bad = [], names = [], keep = JSON.stringify(T.S);
+    for (const [k, v] of Object.entries(T.PRESETS)) if (v.kind === 'score') {
+      names.push(v.n); if (!UW_FAM[k]) { bad.push(k + ' has no family'); continue; }
+      let q = 7; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, sigs = new Set();
+      for (let i = 0; i < 6; i++) { T.presetApply(k); T.S.kind = 'score'; T.S.seed = 'c4d00' + i; const f = UW_FAM[k](r); for (const key in f) if (!(key in T.S)) bad.push(k + ' ' + key); Object.assign(T.S, f); const l = __VARY.look(T.S); sigs.add(l.px); if (__VARY.seen(T.S) < .001) bad.push(k + ' empty ' + i); }
+      if (sigs.size < 6) bad.push(k + ' repeats');
+    }
+    T.S = JSON.parse(keep); return { bad, names };
+  });
+  assert.deepEqual(r.bad, []); assert.equal(new Set(r.names).size, r.names.length); assert.ok(r.names.length >= 37);
+});
+
+test('Glyphs: the choice of where large letters go shows two different pictures', async () => {
+  const p = page;
+  const r = await p.evaluate(async () => {
+    const T = __T, keep = JSON.stringify(T.S), W = ms => new Promise(r => setTimeout(r, ms));
+    T.presetApply('biolum'); T.S.kind = 'glyphs'; T.sync(); await W(200);
+    const h = [...document.querySelectorAll('.insp button[aria-expanded=false]')].find(b => b.offsetParent && /^Letters/.test(b.textContent.trim())); if (h) h.click(); await W(200);
+    const box = document.querySelector('[data-key=gBigAt]'); box.scrollIntoView({ block: 'center' }); await W(400);
+    const out = [...box.querySelectorAll('canvas')].map(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) > 40) n++; return [n, c.toDataURL()]; });
+    T.S = JSON.parse(keep); T.sync(); return { ink: out.map(x => x[0]), same: out[0][1] === out[1][1] };
+  });
+  assert.ok(r.ink.every(n => n > 100), JSON.stringify(r.ink)); assert.equal(r.same, false);
+});
