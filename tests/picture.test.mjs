@@ -13,7 +13,7 @@ test('a picture writes the equation, the equation presses the picture, and each 
   const p = await start(), n = () => p.evaluate(() => __T.hist.length), S0 = await p.evaluate(() => JSON.stringify([__T.S.fmSys, __T.S.fmP, __T.S.fmL, __T.S.fmCopies, __T.S.fmEv]));
   assert.deepEqual(await pressed(p), ['petals', 'grow']); const h = await n();
   await p.click('#fmpCurve [data-k=loops]'); await p.waitForTimeout(150); assert.equal(await n(), h + 1); assert.deepEqual(await pressed(p), ['loops', 'grow']); assert.equal(await p.evaluate(() => __T.S.fmSys), 'spiro');
-  await p.click('#fmpLayers [data-k=turn]'); await p.waitForTimeout(150); assert.equal(await n(), h + 2); assert.deepEqual(await pressed(p), ['loops', 'turn']); assert.match(await p.textContent('.fmpEq'), /turned 0° → 100°/);
+  await p.click('#fmpLayers [data-k=turn]'); await p.waitForTimeout(150); assert.equal(await n(), h + 2); assert.deepEqual(await pressed(p), ['loops', 'turn']); assert.match(await p.textContent('.fmpEq'), /turning 100°/);
   await p.evaluate(() => { __T.S.fmP = { ...__T.S.fmP, spiro: { ...__T.S.fmP.spiro, d: '7/2' } }; __T.S.fmL = { ...__T.S.fmL, rot: 0 }; __T.sync(); }); await p.waitForTimeout(500);
   assert.match(await p.textContent('.fmpEq'), /7\/2/); assert.deepEqual(await pressed(p), ['loops', 'nest']);
   await p.evaluate(() => { __T.record(); for (let i = 0; i < 3; i++) document.querySelector('.wsUR button').click(); }); await p.waitForTimeout(300);

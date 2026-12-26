@@ -60,3 +60,19 @@ html body.ws.loH.cl .dnOn:not([data-dn="4"]) .ctLines:not(#_):not(#_):not(#_):no
 html body.ws.loH.cl .dnOn:not(#_){display:flex!important;flex-direction:column}html body.ws.loH.cl .dnOn>.ctLines:not(#_){order:1}
 /* the wheel lets a finger scroll the page past it (cm_tab.js holds the finger when it starts on a colour) */
 html body .ctOrbWrap :is(.ctOrb,.ctLad):not(#_):not(#_){touch-action:pan-y!important}
+
+/* ===== Formula's inputs (Rin 12-26 17:21 UTC: "make the formula inputs actually make sense and only show what works or changes something") =====
+   The number in hand says what it is; the maths keys come when you type; a silent circle keeps only the size that would wake it */
+html body.ws:is(.dfUI,.dfW) .eqIns:not(#_) .eqHd:not(#_){display:block!important;margin:0 0 2px!important}
+html body.ws .eqIns:not(#_) .eqHd b:not(#_){font:600 var(--ws-f)/1.3 var(--df-font)!important;color:var(--df-pri)}
+html body.ws:is(.dfUI,.dfW) .eqIns:not(#_) .eqSym:not(#_){display:inline!important;color:var(--df-sec)}
+html body.ws .eqIns:not(#_) .eqD:not(#_){display:block!important;font:400 14px/1.4 var(--df-font)!important;color:var(--df-sec)!important;opacity:1!important;margin:0 0 10px!important}
+html body.ws .eqIns:not(#_) .eqSt:is(.invalid,.domain):not(#_){display:block!important}
+html body.ws .eqTy:not(:focus-within)+.eqKeys:not(#_){display:none!important}
+html body.ws .fmTR.fmSil .eqIn:not([data-k^=A]){visibility:hidden}html body.ws .fmTR.fmSil .eqIn{opacity:1}
+/* Formula's colours: what you have, the kind of formula, the formula, and each of its numbers over a strip of the colours it would give */
+.fcSw{display:flex;height:64px;margin:0 6px 12px}.fcSw i{flex:1}.fcSw em{flex:0 0 22%}
+html body.ws .fcNote:not(#_):not(#_){display:block!important;font:400 14px/1.4 var(--df-font)!important;color:var(--df-sec)!important;margin:2px 6px 10px!important}html body.ws .fcNote[hidden]:not(#_):not(#_){display:none!important}
+html body.ws .fcS:not(#_){margin-top:14px}
+html body.ws .fcMine .chip:not(#_) i{flex:1;align-self:stretch}
+html body.ws .crows:not(#_):not(#_) :is(.ctPal,.fcBox,.ctAdjL,.fmpT)[hidden]:not(#_):not(#_){display:none!important}

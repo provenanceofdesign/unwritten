@@ -18,17 +18,17 @@ const CSEE=(()=>{const N=72;
    R.forEach((r,j)=>{x.fillStyle=q.c[r];const y=Math.round(gap+j*(bh+gap));x.fillRect(x0,y,x1-x0,Math.round(gap+j*(bh+gap)+bh)-y)})}
   x.globalAlpha=1}
  const list=[];
- function put(inp,id){const t=inp&&inp.nextElementSibling;if(!t||!t.classList.contains('tuner')||t._see)return;const c=document.createElement('canvas');c.className='cmSee';c.setAttribute('aria-hidden','true');c._inp=inp;t._see=c;t.after(c);list.push([c,id]);
+ /* fn: a strip that paints itself (fm_col.js) */function put(inp,id,fn){const t=inp&&inp.nextElementSibling;if(!t||!t.classList.contains('tuner')||t._see)return;const c=document.createElement('canvas');c.className='cmSee';c.setAttribute('aria-hidden','true');c._inp=inp;t._see=c;t.after(c);list.push([c,id,fn]);if(ro)ro.observe(c);
   /* the strip hands its touches to the slider as they are, so a finger that goes up or down the page scrolls it and changes nothing (it used to count every touch as a press) */
   const hand=e=>{if(e.type==='pointerdown'&&e.pointerType==='mouse'){e.preventDefault();t.focus({preventScroll:true})}t.dispatchEvent(new PointerEvent(e.type,{bubbles:true,cancelable:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,clientX:e.clientX,clientY:e.clientY,button:e.button,buttons:e.buttons}))};
   for(const n of ['pointerdown','pointermove','pointerup','pointercancel'])c.addEventListener(n,hand)}
  /* all the colours, or one: two pictures of the same row of marks */
- let two=null;function mono(){const i=document.getElementById('mono'),g=i&&i.closest('.grp');if(!g||two)return;two=document.createElement('div');two.className='cmTwo';two.setAttribute('role','group');two.setAttribute('aria-label','Colours used');
+ let ro=null,two=null;function mono(){const i=document.getElementById('mono'),g=i&&i.closest('.grp');if(!g||two)return;two=document.createElement('div');two.className='cmTwo';two.setAttribute('role','group');two.setAttribute('aria-label','Colours used');
   for(const [k,n] of [[0,'Whole palette'],[1,'One colour']]){const b=document.createElement('button');b.type='button';b.innerHTML='<i></i><span>'+n+'</span>';b.onclick=e=>{e.stopPropagation();if(!!S.mono!==!!k)i.click()};two.append(b)}
   g.append(two);g.classList.add('cmMono')}
- function up(){if(!two)mono();const p=now();for(const [c,id] of list)strip(c,id);
+ function up(){if(!two)mono();const p=now();for(const [c,id,fn] of list)fn?fn(c):strip(c,id);
   if(two){const L=palCols(p),ink='rgb('+lut(p)[63].match(/[\d.]+/g).slice(0,3).join()+')';[...two.children].forEach((b,k)=>{b.setAttribute('aria-pressed',!!S.mono===!!k);const h=Array.from({length:6},(_,i)=>`<b style="background:${k?ink:L[i%L.length]}"></b>`).join('');const e=b.firstChild;if(e._h!==p.bg+h){e._h=p.bg+h;e.style.background=p.bg;e.innerHTML=h}})}}
- let ro=null;const watch=()=>{if(!ro&&window.ResizeObserver){ro=new ResizeObserver(()=>up());for(const [c] of list)ro.observe(c)}};
+ const watch=()=>{if(!ro&&window.ResizeObserver){ro=new ResizeObserver(()=>up());for(const [c] of list)ro.observe(c)}};
  /* the palettes slide under a mouse as they do under a finger; the row is rebuilt often, so the page listens */
  let pull=null;document.addEventListener('pointerdown',e=>{const f=e.pointerType==='mouse'&&e.button===0&&e.target.closest&&e.target.closest('#palette .pmood');if(f)pull={f,x:e.clientX,l:f.scrollLeft,on:false}});
  addEventListener('pointermove',e=>{if(!pull)return;const d=e.clientX-pull.x;if(!pull.on&&Math.abs(d)<6)return;pull.on=true;pull.f.scrollLeft=pull.l-d});

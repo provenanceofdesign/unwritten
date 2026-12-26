@@ -3,6 +3,7 @@
 html body.ws .crows:not(#_):not(#_) #fmpMore.fmpP:not(#_)>.chip.pv:not([hidden]){padding:0!important;min-height:0!important}
 /* where only words are shown (Compose), six unnamed variations would be six empty boxes: here the pictures stay */
 html body.ws.loC .crows:not(#_):not(#_) #fmpMore.fmpP:not(#_)>.chip:not(#_)>canvas{display:block!important}
+.fmpW{white-space:nowrap}
 .fmpY{font:italic 400 1em 'STIX Two Text',serif;opacity:.6;margin-left:7px}
 .fmpEq{font:400 18px/1.7 'STIX Two Text',serif;color:var(--df-pri,inherit);overflow-wrap:anywhere}
 .fmpEq sup,.fmpEq sub{font-size:.72em;line-height:1}
