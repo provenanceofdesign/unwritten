@@ -369,3 +369,16 @@ test('Score: every starting point has a way to vary, stays itself, and never com
   });
   assert.deepEqual(r.bad, []); assert.equal(new Set(r.names).size, r.names.length); assert.ok(r.names.length >= 37);
 });
+
+test('Glyphs: the choice of where large letters go shows two different pictures', async () => {
+  const p = page;
+  const r = await p.evaluate(async () => {
+    const T = __T, keep = JSON.stringify(T.S), W = ms => new Promise(r => setTimeout(r, ms));
+    T.presetApply('biolum'); T.S.kind = 'glyphs'; T.sync(); await W(200);
+    const h = [...document.querySelectorAll('.insp button[aria-expanded=false]')].find(b => b.offsetParent && /^Letters/.test(b.textContent.trim())); if (h) h.click(); await W(200);
+    const box = document.querySelector('[data-key=gBigAt]'); box.scrollIntoView({ block: 'center' }); await W(400);
+    const out = [...box.querySelectorAll('canvas')].map(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) > 40) n++; return [n, c.toDataURL()]; });
+    T.S = JSON.parse(keep); T.sync(); return { ink: out.map(x => x[0]), same: out[0][1] === out[1][1] };
+  });
+  assert.ok(r.ink.every(n => n > 100), JSON.stringify(r.ink)); assert.equal(r.same, false);
+});
