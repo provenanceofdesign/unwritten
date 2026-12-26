@@ -1,5 +1,5 @@
 // Offline cache: app shell first, fonts as they load. Bump V to ship an update.
-const V='unwritten-v154',SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
+const V='unwritten-v155',SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&/^unwritten-/.test(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Network first. Only a good answer is kept: a "not found" or server error page never replaces the stored app, and opening Un³ then uses the stored one.

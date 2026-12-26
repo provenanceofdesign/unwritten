@@ -39,3 +39,24 @@ html body.ws.cl .ctPal .ctLinks:not(#_):not(#_){display:grid!important;grid-temp
 html body.ws.cl .ctPal .ctLinks>.chip:not(#_):not(#_){display:grid!important;place-items:center;box-sizing:border-box;width:auto!important;min-width:0!important;height:auto!important;aspect-ratio:1;padding:0!important}
 html body.ws.cl .ctPal .ctLinks>.chip svg:not(#_):not(#_):not(#_){width:86%!important;height:auto!important;max-width:84px}
 html body.ws.cl .ctLinkL>b:not(#_){color:var(--df-pri);font-weight:600;float:right}
+/* ===== Change one colour, on the donut (trial, cm_donut.js) ===== */
+:is(.dnTop,.dnCrop,.dnHint,.dnRail){display:none}
+html body.ws.loH.cl .dnTop:not(#_):not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}
+html body.ws.cl .dnSteps:not(#_):not([hidden]){display:flex;gap:14px;min-width:0}
+html body.ws.cl .dnTop button:not(#_):not(#_){min-height:32px;padding:0;border:0;background:none;color:var(--df-sec);font:400 14px/1.2 var(--df-font);white-space:nowrap;cursor:pointer}
+html body.ws.cl .dnTop button b:not(#_){font-weight:400;opacity:.7;font-size:12px}
+html body.ws.cl .dnSteps button[aria-pressed=true]:not(#_):not(#_){color:var(--df-pri);font-weight:600;box-shadow:inset 0 -2px var(--df-pri)}
+html body.ws.cl .dnSteps button.in:not(#_):not(#_){color:var(--df-pri)}
+html body.ws.cl .dnSwap:not(#_):not(#_){margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+html body.ws.loH.cl .dnOn .dnCrop:not(#_){display:block;overflow:hidden;position:relative;margin:2px 0 0}
+.dnHost{width:100%;max-width:380px;margin:0 auto;aspect-ratio:1;position:relative}
+html body.ws.loH.cl .dnOn .dnHint:not(#_):not(.done){display:block;margin:2px 0 6px;font:400 14px/1.35 var(--df-font);color:var(--df-sec)}
+html body.ws.loH.cl .dnOn .dnRail:not(#_){display:block;width:100%;height:40px;margin:4px 0 10px;color:var(--df-pri);touch-action:pan-y;cursor:ew-resize}
+/* each step shows what it adds, and keeps what came before it */
+html body.ws.loH.cl .dnOn :is(.ctOrbWrap,.ctLeg):not(#_):not(#_):not(#_){display:none!important}
+html body.ws.loH.cl .dnOn[data-dn="1"] .dnRail:not(#_):not(#_){display:none}
+html body.ws.loH.cl .dnOn:is([data-dn="1"],[data-dn="2"]) :is(.ctLinkL,.ctLinks):not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.ws.loH.cl .dnOn:not([data-dn="4"]) .ctLines:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_){display:none!important}
+html body.ws.loH.cl .dnOn:not(#_){display:flex!important;flex-direction:column}html body.ws.loH.cl .dnOn>.ctLines:not(#_){order:1}
+/* the wheel lets a finger scroll the page past it (cm_tab.js holds the finger when it starts on a colour) */
+html body .ctOrbWrap :is(.ctOrb,.ctLad):not(#_):not(#_){touch-action:pan-y!important}
