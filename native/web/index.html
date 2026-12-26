@@ -4814,9 +4814,9 @@ const FCOV={clean:'*',book:['arabic','cjk','cyrillic','devanagari','georgian','g
 const fontOK=k=>!FCOV[k]||FCOV[k]==='*'||(L=>!L.length||L.some(c=>FCOV[k].includes(c)))(S.scripts.filter(c=>!SYMSET.has(c)));
 const stackOf=k=>[...(TYPES[k]||TYPES.clean).f,...FONTS].map(f=>`"${f}"`).join(',');
 let CHSTACK=null,STACK=stackOf('clean'),curFont=null,fontBusy=false;const famP={};
-const RVER='2026-12-25.starts';
+const RVER='2026-12-26.fill';
 /* Renderer versions in order. A saved piece keeps the behaviour of the version it was made with; a piece with no stamp is 'legacy'. */
-const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.score','2026-12-25.starts'];
+const RVERS=['legacy','2026-12-12.formula1','2026-12-12.contrast2','2026-12-12.burst2','2026-12-12.burst3','2026-12-12.burst4','2026-12-12.burst5','2026-12-12.burst6','2026-12-12.fmframe','2026-12-12.fmart','2026-12-12.six','2026-12-12.refine','2026-12-13.flair','2026-12-13.diffuse','2026-12-14.relscale','2026-12-14.city','2026-12-14.citycol','2026-12-14.cityview','2026-12-14.cityrank','2026-12-14.contours','2026-12-14.dgfix','2026-12-14.ctsrc','2026-12-14.lanes2','2026-12-21.sems','2026-12-25.glmask','2026-12-25.glow','2026-12-25.palette','2026-12-25.hold','2026-12-25.dgframe','2026-12-25.score','2026-12-25.starts','2026-12-26.fill'];
 /* ===== UWB: one blur for every engine (renderer '2026-12-13.diffuse', Rin approved 12-13).
    WebKit (iPhone, iPad, the Mac app) ignores ctx.filter, so blur(...) silently did nothing there while Chrome drew it.
    This blur never uses ctx.filter: it shrinks the image by halves (drawImage, 2x2 average) until the remaining
@@ -8125,6 +8125,10 @@ const FM=(()=>{const TAU=Math.PI*2;
  function cfg(ov){const v={};for(const k in FMD)v[k]=S[k]==null?(typeof FMD[k]==='object'?{}:FMD[k]):S[k];v.rver=S.rver;if(ov)Object.assign(v,ov);if(!SYS[v.fmSys])v.fmSys='lissajous';return v}
  const mk=(v,g)=>({...MD[g],...((v.fmM||{})[g]||{})});
  const dom=(v,s)=>({len:1,turns:8,start:0,...((v.fmD||{})[s]||{})});
+ /* A rose with an odd number of petals closes after half its cycle and is then drawn a second time over itself. Filled by the even-odd rule, the second round cancels the first and nothing is left.
+    So a filled outline that repeats itself is walked once: how many of its points make one round (renderer 2026-12-26.fill, older pieces stay as they were) */
+ function once(P,n){if(!rverAtLeast('2026-12-26.fill'))return n;let R=0;for(let i=0;i<n;i++){const r=Math.hypot(P[i*2],P[i*2+1]);if(r>R)R=r}
+  for(let k=n;R>0&&k>16;){const h=(k-1)/2,f=h%1;let far=0;for(let q=0;q<48&&!far;q++){const i=Math.floor(q/48*h),j=Math.floor(i+h),J=Math.min(k-1,j+1),x=P[j*2]*(1-f)+P[J*2]*f,y=P[j*2+1]*(1-f)+P[J*2+1]*f;if(!(Math.hypot(x-P[i*2],y-P[i*2+1])<R*.01))far=1}if(far)return k;k=Math.ceil(h)+1}return n}
  function state(v){const s=v.fmSys,D=SYS[s],{V,F,bad}=vals(s,(v.fmP||{})[s]);const err=D.check(V);const nw=NV(v);NEWP=nw;let per;try{per=D.per?D.per(V):null}finally{NEWP=false}let big=false;if(nw&&per&&per/TAU>MAXT){big=per===Infinity?'huge':per/TAU;per=null}const eq=typeof D.eq==='function'?D.eq(V,F):D.eq;return{s,D,V,F,bad,err,per,big,nw,na:NA(v),eq}}
  /* limits: drawing work is constrained, preferred values kept */
  const CAP={curve:90000,points:1500000,cells:600,field:2600000};let draft=false,pv=0;/* pv: output pixels per frame unit while a small preview is drawn (vary.js). The curve then gets as many points as those pixels can show */
@@ -8232,7 +8236,7 @@ const FM=(()=>{const TAU=Math.PI*2;
    const inU=i=>{const by=mp.by,fi=mp.fin;const q=by==='function'?fi:by;if(q==='param'||q==='t')return i/(n-1);if(q==='curv')return G.K[i];if(q==='position'||q==='x')return X(i)/W;if(q==='r')return Math.hypot(X(i)-cx,Y(i)-cy)/(s*.5);if(q==='copy')return lt;return i/(n-1)};
    const colAt=i=>dp?'#fff':mp.by==='copy'?col.ord(lt):mp.by==='random'?col.cat(Math.floor(hh(sid,c*7919+Math.floor(i/Math.max(8,n/24)))*997),997):col.ord(inU(i));
    const tp=t=>1-(m.taper||0)*(1-Math.sin(Math.PI*t)),ga=al=>dp?a0:al;
-   if(m.rep==='filled'){const p=new Path2D();p.moveTo(X(0),Y(0));for(let i=1;i<n;i++){if(brk&&brk[i]){p.closePath();p.moveTo(X(i),Y(i));continue}p.lineTo(X(i),Y(i))}const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(ox,oy);p.closePath();let fs;
+   if(m.rep==='filled'){const p=new Path2D(),fn=brk?n:once(G.P,n);p.moveTo(X(0),Y(0));for(let i=1;i<fn;i++){if(brk&&brk[i]){p.closePath();p.moveTo(X(i),Y(i));continue}p.lineTo(X(i),Y(i))}const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(ox,oy);p.closePath();let fs;
     if(dp)fs='#fff';else if(mp.by==='copy')fs=col.ord(lt);else if(mp.by==='random')fs=col.cat(Math.floor(hh(sid,c+3)*997),997);else{const gr=x.createLinearGradient(0,0,W,0),LL=24;for(let j=0;j<=LL;j++){const t=j/LL;gr.addColorStop(t,col.ord(mp.by==='function'&&mp.fin==='r'?Math.abs(t-.5)*2:t))}fs=gr}
     x.fillStyle=fs;x.globalAlpha=ga(.92*(oD==='layer'?of(0):1));x.fill(p,'evenodd');x.globalAlpha=1;continue}
    if(m.rep==='dotted'||m.rep==='particles'){const r=Math.max(.5,(m.dot||1.6)*u*1.6);let acc=0,lx=X(0),ly=Y(0),step=m.rep==='dotted'?Math.max(2,(m.space||10)*u*2):0,evn=m.rep==='particles'?Math.max(1,Math.round(n/Math.max(20,(m.dens||160)*(st.per?dom(v,st.s).len:dom(v,st.s).turns)))):1;const arc=(m.spc||(m.rep==='dotted'?'arc':'t'))==='arc';
@@ -8411,7 +8415,10 @@ window.UWFMPIC=(()=>{const{mk,grp,tuner}=UWR,copy=v=>v===undefined?v:JSON.parse(
  /* the frame is measured again for a new shape, at the closeness it had. A stack of layers fills the frame from close by; a single line needs to be seen whole */
  const refit=(o,s,z)=>{const F={...((o.fmFrame||{})[s]||{zoom:z||1.7})};delete F.r;const q=+F.zoom||1;if((o.fmCopies|0)<=1){if(q>1.15&&(z||1.7)>=1.15)F.zoom=1.05}else if(q===1.05)F.zoom=z||1.7;o.fmFrame={...(o.fmFrame||{}),[s]:F}};
  function withCurve(v,c){const o=copy(v),C=CURVES[c],s=C.s,was=moveOf(v);if(curveOf(v)===c)return o;o.fmSys=s;if(curveOf(o,s)!==c||!(o.fmP||{})[s])o.fmP={...(o.fmP||{}),[s]:{...C.p}};if(C.ev||geo(s)==='curve'){if(!(o.fmD||{})[s])o.fmD={...(o.fmD||{}),[s]:{len:1,start:0}}}
-  if(LAYERED.has(geo(s))){const E={...(o.fmEv||{})};if(was==='grow'){if(!evOf(o).length)E[s]={[C.ev[0]]:C.ev[1](num(txt(o,s,C.ev[0])))}}else delete E[s];o.fmEv=E;refit(o,s,C.z)}o.preset='';o.rver=RVER;return o}
+  if(LAYERED.has(geo(s))){const E={...(o.fmEv||{})};if(was==='grow'){if(!evOf(o).length)E[s]={[C.ev[0]]:C.ev[1](num(txt(o,s,C.ev[0])))}}else delete E[s];o.fmEv=E;refit(o,s,C.z)}
+  /* waves are only seen through their values: coloured by place, a wave picture is a plain fade from left to right (Colour, How colours are placed) */
+  if(c==='ripples'){const m=o.cmFormula||{};if(m.by==='position'||m.by==='function'&&['x','r'].includes(m.fin))o.cmFormula={...m,by:'value'}}
+  o.preset='';o.rver=RVER;return o}
  function withMove(v,mv){const o=copy(v),M=MOVES[mv],s=o.fmSys,C=CURVES[curveOf(v)];if(moveOf(v)===mv||!LAYERED.has(geo(s)))return o;const L={};for(const k of ['ease','stack'])if((o.fmL||{})[k])L[k]=o.fmL[k];
   /* the number of layers is yours once you have some */
   o.fmCopies=mv==='one'?1:(v.fmCopies|0)>1?v.fmCopies:M.N;o.fmL={...L,...(M.L||{})};o.fmTurn=0;o.fmShrink=0;o.fmDisp={...(M.D||{amt:0,scale:2,chg:0})};const E={...(o.fmEv||{})};delete E[s];if(M.ev)E[s]={[C.ev[0]]:C.ev[1](num(txt(v,s,C.ev[0])))};o.fmEv=E;

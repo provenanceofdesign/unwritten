@@ -37,7 +37,10 @@ window.UWFMPIC=(()=>{const{mk,grp,tuner}=UWR,copy=v=>v===undefined?v:JSON.parse(
  /* the frame is measured again for a new shape, at the closeness it had. A stack of layers fills the frame from close by; a single line needs to be seen whole */
  const refit=(o,s,z)=>{const F={...((o.fmFrame||{})[s]||{zoom:z||1.7})};delete F.r;const q=+F.zoom||1;if((o.fmCopies|0)<=1){if(q>1.15&&(z||1.7)>=1.15)F.zoom=1.05}else if(q===1.05)F.zoom=z||1.7;o.fmFrame={...(o.fmFrame||{}),[s]:F}};
  function withCurve(v,c){const o=copy(v),C=CURVES[c],s=C.s,was=moveOf(v);if(curveOf(v)===c)return o;o.fmSys=s;if(curveOf(o,s)!==c||!(o.fmP||{})[s])o.fmP={...(o.fmP||{}),[s]:{...C.p}};if(C.ev||geo(s)==='curve'){if(!(o.fmD||{})[s])o.fmD={...(o.fmD||{}),[s]:{len:1,start:0}}}
-  if(LAYERED.has(geo(s))){const E={...(o.fmEv||{})};if(was==='grow'){if(!evOf(o).length)E[s]={[C.ev[0]]:C.ev[1](num(txt(o,s,C.ev[0])))}}else delete E[s];o.fmEv=E;refit(o,s,C.z)}o.preset='';o.rver=RVER;return o}
+  if(LAYERED.has(geo(s))){const E={...(o.fmEv||{})};if(was==='grow'){if(!evOf(o).length)E[s]={[C.ev[0]]:C.ev[1](num(txt(o,s,C.ev[0])))}}else delete E[s];o.fmEv=E;refit(o,s,C.z)}
+  /* waves are only seen through their values: coloured by place, a wave picture is a plain fade from left to right (Colour, How colours are placed) */
+  if(c==='ripples'){const m=o.cmFormula||{};if(m.by==='position'||m.by==='function'&&['x','r'].includes(m.fin))o.cmFormula={...m,by:'value'}}
+  o.preset='';o.rver=RVER;return o}
  function withMove(v,mv){const o=copy(v),M=MOVES[mv],s=o.fmSys,C=CURVES[curveOf(v)];if(moveOf(v)===mv||!LAYERED.has(geo(s)))return o;const L={};for(const k of ['ease','stack'])if((o.fmL||{})[k])L[k]=o.fmL[k];
   /* the number of layers is yours once you have some */
   o.fmCopies=mv==='one'?1:(v.fmCopies|0)>1?v.fmCopies:M.N;o.fmL={...L,...(M.L||{})};o.fmTurn=0;o.fmShrink=0;o.fmDisp={...(M.D||{amt:0,scale:2,chg:0})};const E={...(o.fmEv||{})};delete E[s];if(M.ev)E[s]={[C.ev[0]]:C.ev[1](num(txt(v,s,C.ev[0])))};o.fmEv=E;

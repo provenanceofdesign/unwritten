@@ -85,6 +85,10 @@ const FM=(()=>{const TAU=Math.PI*2;
  function cfg(ov){const v={};for(const k in FMD)v[k]=S[k]==null?(typeof FMD[k]==='object'?{}:FMD[k]):S[k];v.rver=S.rver;if(ov)Object.assign(v,ov);if(!SYS[v.fmSys])v.fmSys='lissajous';return v}
  const mk=(v,g)=>({...MD[g],...((v.fmM||{})[g]||{})});
  const dom=(v,s)=>({len:1,turns:8,start:0,...((v.fmD||{})[s]||{})});
+ /* A rose with an odd number of petals closes after half its cycle and is then drawn a second time over itself. Filled by the even-odd rule, the second round cancels the first and nothing is left.
+    So a filled outline that repeats itself is walked once: how many of its points make one round (renderer 2026-12-26.fill, older pieces stay as they were) */
+ function once(P,n){if(!rverAtLeast('2026-12-26.fill'))return n;let R=0;for(let i=0;i<n;i++){const r=Math.hypot(P[i*2],P[i*2+1]);if(r>R)R=r}
+  for(let k=n;R>0&&k>16;){const h=(k-1)/2,f=h%1;let far=0;for(let q=0;q<48&&!far;q++){const i=Math.floor(q/48*h),j=Math.floor(i+h),J=Math.min(k-1,j+1),x=P[j*2]*(1-f)+P[J*2]*f,y=P[j*2+1]*(1-f)+P[J*2+1]*f;if(!(Math.hypot(x-P[i*2],y-P[i*2+1])<R*.01))far=1}if(far)return k;k=Math.ceil(h)+1}return n}
  function state(v){const s=v.fmSys,D=SYS[s],{V,F,bad}=vals(s,(v.fmP||{})[s]);const err=D.check(V);const nw=NV(v);NEWP=nw;let per;try{per=D.per?D.per(V):null}finally{NEWP=false}let big=false;if(nw&&per&&per/TAU>MAXT){big=per===Infinity?'huge':per/TAU;per=null}const eq=typeof D.eq==='function'?D.eq(V,F):D.eq;return{s,D,V,F,bad,err,per,big,nw,na:NA(v),eq}}
  /* limits: drawing work is constrained, preferred values kept */
  const CAP={curve:90000,points:1500000,cells:600,field:2600000};let draft=false,pv=0;/* pv: output pixels per frame unit while a small preview is drawn (vary.js). The curve then gets as many points as those pixels can show */
@@ -192,7 +196,7 @@ const FM=(()=>{const TAU=Math.PI*2;
    const inU=i=>{const by=mp.by,fi=mp.fin;const q=by==='function'?fi:by;if(q==='param'||q==='t')return i/(n-1);if(q==='curv')return G.K[i];if(q==='position'||q==='x')return X(i)/W;if(q==='r')return Math.hypot(X(i)-cx,Y(i)-cy)/(s*.5);if(q==='copy')return lt;return i/(n-1)};
    const colAt=i=>dp?'#fff':mp.by==='copy'?col.ord(lt):mp.by==='random'?col.cat(Math.floor(hh(sid,c*7919+Math.floor(i/Math.max(8,n/24)))*997),997):col.ord(inU(i));
    const tp=t=>1-(m.taper||0)*(1-Math.sin(Math.PI*t)),ga=al=>dp?a0:al;
-   if(m.rep==='filled'){const p=new Path2D();p.moveTo(X(0),Y(0));for(let i=1;i<n;i++){if(brk&&brk[i]){p.closePath();p.moveTo(X(i),Y(i));continue}p.lineTo(X(i),Y(i))}const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(ox,oy);p.closePath();let fs;
+   if(m.rep==='filled'){const p=new Path2D(),fn=brk?n:once(G.P,n);p.moveTo(X(0),Y(0));for(let i=1;i<fn;i++){if(brk&&brk[i]){p.closePath();p.moveTo(X(i),Y(i));continue}p.lineTo(X(i),Y(i))}const closed=st.per&&dom(v,st.s).len>=.999;if(!closed&&m.close==='centre')p.lineTo(ox,oy);p.closePath();let fs;
     if(dp)fs='#fff';else if(mp.by==='copy')fs=col.ord(lt);else if(mp.by==='random')fs=col.cat(Math.floor(hh(sid,c+3)*997),997);else{const gr=x.createLinearGradient(0,0,W,0),LL=24;for(let j=0;j<=LL;j++){const t=j/LL;gr.addColorStop(t,col.ord(mp.by==='function'&&mp.fin==='r'?Math.abs(t-.5)*2:t))}fs=gr}
     x.fillStyle=fs;x.globalAlpha=ga(.92*(oD==='layer'?of(0):1));x.fill(p,'evenodd');x.globalAlpha=1;continue}
    if(m.rep==='dotted'||m.rep==='particles'){const r=Math.max(.5,(m.dot||1.6)*u*1.6);let acc=0,lx=X(0),ly=Y(0),step=m.rep==='dotted'?Math.max(2,(m.space||10)*u*2):0,evn=m.rep==='particles'?Math.max(1,Math.round(n/Math.max(20,(m.dens||160)*(st.per?dom(v,st.s).len:dom(v,st.s).turns)))):1;const arc=(m.spc||(m.rep==='dotted'?'arc':'t'))==='arc';

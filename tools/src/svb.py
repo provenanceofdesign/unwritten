@@ -306,6 +306,9 @@ out=out.replace(_g,"  if(tL||!p.light&&!tH&&rverAtLeast('2026-12-25.glow')){bx.s
 # Burst, Formula and Chart round (12-25): the newest renderer version. Burst Forms are placed once at any pixel density (bu_engine.js); Chart text can be read on narrow frames and mid-tone grounds.
 _r="'2026-12-25.score'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.score','2026-12-25.starts'];")
 _r="const RVER='2026-12-25.score';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-25.starts';")
+# A filled Formula curve that goes round twice is filled once (once, fm_engine.js). Older pieces keep the empty picture they were saved with.
+_r="'2026-12-25.starts'];";assert out.count(_r)==1;out=out.replace(_r,"'2026-12-25.starts','2026-12-26.fill'];")
+_r="const RVER='2026-12-25.starts';";assert out.count(_r)==1;out=out.replace(_r,"const RVER='2026-12-26.fill';")
 exec(open('chart_rp.py').read())  # Chart text on narrow frames and mid-tone grounds
 exec(open('steady_rp.py').read())  # small pictures stay put (Rin 12-26, phone)
 # Burst measures places in frame widths, so a starting point laid out for a wide frame sat in the top half of a phone. A few of them say where things go on a tall frame (UW_FIT, family_bfc.js). The numbers land in the ordinary settings.
