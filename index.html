@@ -7,7 +7,7 @@
 (d=>{let seen=null;try{seen=sessionStorage.getItem('uw-opening')}catch(_){}
 if(seen||/[?&]nosplash/.test(location.search)||/^#(rtest|ltest|studio)/.test(location.hash))return;
 d.classList.add('eq-wait');addEventListener('load',()=>setTimeout(()=>d.classList.remove('eq-wait'),4000))})(document.documentElement)</script>
-<script>window.UW_BUILD='v155';
+<script>window.UW_BUILD='v156';
 /* ===== Un3 storage layer, schema 1 (stabilization, 2026-12-16) =====================================
    Where a person's work lives and how the app knows a save really happened.
 
